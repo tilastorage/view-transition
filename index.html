@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slide In View</title>
+    <style>
+        html {
+            transform: translateZ(0);
+            z-index: 0;
+        }
+
+        body {
+            margin: 0;
+            font-family: sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .view {
+            padding: 2rem;
+            position: fixed;
+            background-color: white;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            transform: translateZ(0);
+            transition: left 0.3s ease-in-out;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="view" style="left: 0%;" id="home-view">
+        <h1>home</h1>
+        <button class="open-btn">Open Settings</button>
+    </div>
+    <div class="view" style="left: 100%;" id="settings-view">
+        <h1>Settings</h1>
+        <button class="open-btn">Open Gallery</button>
+        <button class="close-btn">Close Settings</button>
+    </div>
+    <div class="view" style="left: 200%;" id="settings-view">
+        <h1>Gallery</h1>
+        <button class="close-btn">Close Gallery</button>
+    </div>
+
+    <script>
+        const openBtn = document.getElementsByClassName("open-btn");
+        const closeBtn = document.getElementsByClassName("close-btn");
+
+        const views = document.getElementsByClassName("view");
+
+        Array.from(openBtn).forEach((btn) => {
+            btn.addEventListener("click", () => {
+                Array.from(views).forEach((view) => {
+                    const n = parseFloat(view.style.left);
+                    view.style.left = `${n - 100}%`;
+                })
+            })
+        })
+
+        Array.from(closeBtn).forEach((btn) => {
+            btn.addEventListener("click", () => {
+                Array.from(views).forEach((view) => {
+                    const n = parseFloat(view.style.left);
+                    view.style.left = `${n + 100}%`;
+                })
+            })
+        })
+    </script>
+</body>
+
+</html>
