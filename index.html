@@ -50,6 +50,22 @@
             z-index: 1;
         }
 
+        /* Media query for desktop screens (e.g., 768px and above) */
+        @media (min-width: 768px) {
+            .navbar {
+                top: 0;
+                bottom: auto;
+                border-top: none;
+                border-bottom: 1px solid #ccc;
+            }
+
+            .base {
+                top: 60px;
+                height: calc(100vh - 60px);
+                padding-bottom: 0;
+            }
+        }
+
         .navbar button {
             background: none;
             border: none;
