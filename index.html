@@ -41,6 +41,11 @@
             bottom: 0;
             top: auto;
         }
+
+        #view4 {
+            background-color: rgb(255, 179, 0);
+            color: white;
+        }
     </style>
 </head>
 
@@ -61,6 +66,8 @@
     <div id="view2" class="view">
         <h1>View 2</h1>
         <p>This view was opened from view 1 (slides from right)</p>
+        <button id="open-view4" data-view="view4">Open view 4 (from right)</button>
+        <br><br>
         <button id="close-view2" data-view="view2">Close view 2</button>
     </div>
 
@@ -68,6 +75,12 @@
         <h1>View 3</h1>
         <p>This view was opened from view 1 (slides from bottom)</p>
         <button id="close-view3" data-view="view3">Close view 3</button>
+    </div>
+
+    <div id="view4" class="view">
+        <h1>View 4</h1>
+        <p>This view was opened from view 2 (slides from right)</p>
+        <button id="close-view4" data-view="view4">Close view 4</button>
     </div>
 
     <script>
@@ -157,10 +170,12 @@
         document.getElementById("open-view1").addEventListener("click", () => openView("view1", "right"));
         document.getElementById("open-view2").addEventListener("click", () => openView("view2", "right"));
         document.getElementById("open-view3").addEventListener("click", () => openView("view3", "bottom"));
+        document.getElementById("open-view4").addEventListener("click", () => openView("view4", "right"));
 
         document.getElementById("close-view1").addEventListener("click", () => closeView("view1"));
         document.getElementById("close-view2").addEventListener("click", () => closeView("view2"));
         document.getElementById("close-view3").addEventListener("click", () => closeView("view3"));
+        document.getElementById("close-view4").addEventListener("click", () => closeView("view4"));
     </script>
 </body>
 
