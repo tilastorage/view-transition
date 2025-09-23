@@ -4,75 +4,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Slide In View</title>
     <style>
-        html {
-            transform: translateZ(0);
-            z-index: 0;
-        }
-
-        body {
-            margin: 0;
-            font-family: sans-serif;
+        .base {
+            background-color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
             height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            z-index: 0;
+            transform: translateZ(0);
         }
 
         .view {
             padding: 2rem;
             position: fixed;
-            background-color: white;
+            background-color: red;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            z-index: 1;
+            z-index: -1;
             transform: translateZ(0);
-            transition: left 0.3s ease-in-out;
+            transition: left 0.2s ease-in-out;
         }
     </style>
 </head>
 
 <body>
-    <div class="view" style="left: 0%;" id="home-view">
-        <h1>home</h1>
-        <button class="open-btn">Open Settings</button>
+    <div class="base">
+        <button id="open-view1" data-view="view1">Show view</button>
     </div>
-    <div class="view" style="left: 100%;" id="settings-view">
-        <h1>Settings</h1>
-        <button class="open-btn">Open Gallery</button>
-        <button class="close-btn">Close Settings</button>
+    <div id="view1" class="view">
+        <h1>View 1</h1>
+        <button id="close-view1" data-view="view1">Hide view 1</button>
     </div>
-    <div class="view" style="left: 200%;" id="settings-view">
-        <h1>Gallery</h1>
-        <button class="close-btn">Close Gallery</button>
-    </div>
-
     <script>
-        const openBtn = document.getElementsByClassName("open-btn");
-        const closeBtn = document.getElementsByClassName("close-btn");
+        const openView1Button = document.getElementById("open-view1");
+        openView1Button.addEventListener("click", () => {
+            const targetId = openView1Button.dataset.view;
+            const targetDiv = document.getElementById(targetId);
+            if (targetDiv) {
+                // Step 1: Animate to 100% (off-screen right)
+                targetDiv.style.left = "100%";
 
-        const views = document.getElementsByClassName("view");
+                // Step 2: After animation completes, change z-index and animate back
+                setTimeout(() => {
+                    targetDiv.style.zIndex = 1;
+                    targetDiv.style.left = "0%";
+                }, 200); // Match the CSS transition duration
+            }
+        });
 
-        Array.from(openBtn).forEach((btn) => {
-            btn.addEventListener("click", () => {
-                Array.from(views).forEach((view) => {
-                    const n = parseFloat(view.style.left);
-                    view.style.left = `${n - 100}%`;
-                })
-            })
-        })
-
-        Array.from(closeBtn).forEach((btn) => {
-            btn.addEventListener("click", () => {
-                Array.from(views).forEach((view) => {
-                    const n = parseFloat(view.style.left);
-                    view.style.left = `${n + 100}%`;
-                })
-            })
-        })
+        const closeView1Button = document.getElementById("close-view1");
+        closeView1Button.addEventListener("click", () => {
+            const targetId = closeView1Button.dataset.view;
+            const targetDiv = document.getElementById(targetId);
+            if (targetDiv) {
+                // Animate back off-screen then reset z-index
+                targetDiv.style.left = "100%";
+                setTimeout(() => {
+                    targetDiv.style.zIndex = -1;
+                    targetDiv.style.left = "0%";
+                }, 200);
+            }
+        });
     </script>
 </body>
 
