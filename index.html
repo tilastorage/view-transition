@@ -26,48 +26,149 @@
             height: 100vh;
             z-index: -1;
             transform: translateZ(0);
-            transition: left 0.2s ease-in-out;
+            transition: left 0.3s ease-in-out;
+        }
+
+        #view2 {
+            background-color: blue;
+            color: white;
+        }
+
+        #view3 {
+            background-color: green;
+            color: white;
         }
     </style>
 </head>
 
 <body>
     <div class="base">
-        <button id="open-view1" data-view="view1">Show view</button>
+        <button id="open-view1" data-view="view1">Show view 1</button>
     </div>
+
     <div id="view1" class="view">
         <h1>View 1</h1>
+        <button id="open-view2" data-view="view2">Open view 2 (from right)</button>
+        <br><br>
+        <button id="open-view3" data-view="view3">Open view 3 (from bottom)</button>
+        <br><br>
         <button id="close-view1" data-view="view1">Hide view 1</button>
     </div>
-    <script>
-        const openView1Button = document.getElementById("open-view1");
-        openView1Button.addEventListener("click", () => {
-            const targetId = openView1Button.dataset.view;
-            const targetDiv = document.getElementById(targetId);
-            if (targetDiv) {
-                // Step 1: Animate to 100% (off-screen right)
-                targetDiv.style.left = "100%";
 
-                // Step 2: After animation completes, change z-index and animate back
-                setTimeout(() => {
-                    targetDiv.style.zIndex = 1;
+    <div id="view2" class="view">
+        <h1>View 2</h1>
+        <p>This view was opened from view 1 (slides from right)</p>
+        <button id="close-view2" data-view="view2">Close view 2</button>
+    </div>
+
+    <div id="view3" class="view">
+        <h1>View 3</h1>
+        <p>This view was opened from view 1 (slides from bottom)</p>
+        <button id="close-view3" data-view="view3">Close view 3</button>
+    </div>
+
+    <script>
+        // Track which views are currently open and their z-index levels
+        let viewStack = [];
+        let currentZIndex = 1;
+
+        // Store animation direction for each view
+        const viewAnimations = {};
+
+        function openView(viewId, direction = 'right') {
+            const targetDiv = document.getElementById(viewId);
+            if (targetDiv && !viewStack.includes(viewId)) {
+                // Store the animation direction for this view
+                viewAnimations[viewId] = direction;
+
+                // Disable transition and position off-screen
+                targetDiv.style.transition = "none";
+                targetDiv.style.zIndex = currentZIndex++;
+
+                if (direction === 'bottom') {
+                    targetDiv.style.top = "100%";
                     targetDiv.style.left = "0%";
-                }, 200); // Match the CSS transition duration
+                } else { // default to 'right'
+                    targetDiv.style.left = "100%";
+                    targetDiv.style.top = "0%";
+                }
+
+                // Force reflow then animate to center
+                targetDiv.offsetHeight;
+
+                if (direction === 'bottom') {
+                    targetDiv.style.transition = "top 0.3s ease-in-out";
+                    targetDiv.style.top = "0%";
+                } else {
+                    targetDiv.style.transition = "left 0.3s ease-in-out";
+                    targetDiv.style.left = "0%";
+                }
+
+                // Add to stack
+                viewStack.push(viewId);
             }
+        }
+
+        function closeView(viewId) {
+            const targetDiv = document.getElementById(viewId);
+            if (targetDiv && viewStack.includes(viewId)) {
+                const direction = viewAnimations[viewId] || 'right';
+
+                if (direction === 'bottom') {
+                    // Animate out to the bottom
+                    targetDiv.style.top = "100%";
+
+                    setTimeout(() => {
+                        targetDiv.style.zIndex = -1;
+                        delete viewAnimations[viewId];
+
+                        viewStack = viewStack.filter(id => id !== viewId);
+                        if (viewStack.length === 0) {
+                            currentZIndex = 1;
+                        }
+                    }, 300);
+                } else {
+                    // Animate out to the right
+                    targetDiv.style.left = "100%";
+
+                    setTimeout(() => {
+                        targetDiv.style.zIndex = -1;
+                        targetDiv.style.left = "0%";
+                        delete viewAnimations[viewId];
+
+                        viewStack = viewStack.filter(id => id !== viewId);
+                        if (viewStack.length === 0) {
+                            currentZIndex = 1;
+                        }
+                    }, 300);
+                }
+            }
+        }
+
+        // Event listeners for opening views
+        document.getElementById("open-view1").addEventListener("click", () => {
+            openView("view1", "right");
         });
 
-        const closeView1Button = document.getElementById("close-view1");
-        closeView1Button.addEventListener("click", () => {
-            const targetId = closeView1Button.dataset.view;
-            const targetDiv = document.getElementById(targetId);
-            if (targetDiv) {
-                // Animate back off-screen then reset z-index
-                targetDiv.style.left = "100%";
-                setTimeout(() => {
-                    targetDiv.style.zIndex = -1;
-                    targetDiv.style.left = "0%";
-                }, 200);
-            }
+        document.getElementById("open-view2").addEventListener("click", () => {
+            openView("view2", "right");
+        });
+
+        document.getElementById("open-view3").addEventListener("click", () => {
+            openView("view3", "bottom");
+        });
+
+        // Event listeners for closing views
+        document.getElementById("close-view1").addEventListener("click", () => {
+            closeView("view1");
+        });
+
+        document.getElementById("close-view2").addEventListener("click", () => {
+            closeView("view2");
+        });
+
+        document.getElementById("close-view3").addEventListener("click", () => {
+            closeView("view3");
         });
     </script>
 </body>
