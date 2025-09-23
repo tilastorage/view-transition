@@ -37,6 +37,9 @@
         #view3 {
             background-color: green;
             color: white;
+            height: 70vh;
+            bottom: 0;
+            top: auto;
         }
     </style>
 </head>
@@ -68,108 +71,96 @@
     </div>
 
     <script>
-        // Track which views are currently open and their z-index levels
         let viewStack = [];
         let currentZIndex = 1;
-
-        // Store animation direction for each view
         const viewAnimations = {};
 
         function openView(viewId, direction = 'right') {
             const targetDiv = document.getElementById(viewId);
-            if (targetDiv && !viewStack.includes(viewId)) {
-                // Store the animation direction for this view
-                viewAnimations[viewId] = direction;
+            if (!targetDiv || viewStack.includes(viewId)) return;
 
-                // Disable transition and position off-screen
-                targetDiv.style.transition = "none";
-                targetDiv.style.zIndex = currentZIndex++;
+            viewAnimations[viewId] = direction;
+            targetDiv.style.transition = "none";
+            targetDiv.style.zIndex = currentZIndex++;
 
-                if (direction === 'bottom') {
-                    targetDiv.style.top = "100%";
-                    targetDiv.style.left = "0%";
-                } else { // default to 'right'
-                    targetDiv.style.left = "100%";
-                    targetDiv.style.top = "0%";
-                }
-
-                // Force reflow then animate to center
-                targetDiv.offsetHeight;
-
-                if (direction === 'bottom') {
-                    targetDiv.style.transition = "top 0.3s ease-in-out";
-                    targetDiv.style.top = "0%";
-                } else {
-                    targetDiv.style.transition = "left 0.3s ease-in-out";
-                    targetDiv.style.left = "0%";
-                }
-
-                // Add to stack
-                viewStack.push(viewId);
+            if (direction === 'bottom') {
+                targetDiv.style.bottom = "0";
+                targetDiv.style.top = "auto";
+                targetDiv.style.transform = "translateY(100%)";
+            } else {
+                targetDiv.style.left = "100%";
+                targetDiv.style.top = "0";
             }
+
+            targetDiv.offsetHeight; // force reflow
+
+            if (direction === 'bottom') {
+                targetDiv.style.transition = "transform 0.3s ease-in-out";
+                targetDiv.style.transform = "translateY(0)";
+
+                setTimeout(() => {
+                    document.addEventListener('click', handleOutsideClick);
+                }, 300);
+            } else {
+                targetDiv.style.transition = "left 0.3s ease-in-out";
+                targetDiv.style.left = "0%";
+            }
+
+            viewStack.push(viewId);
         }
 
         function closeView(viewId) {
             const targetDiv = document.getElementById(viewId);
-            if (targetDiv && viewStack.includes(viewId)) {
-                const direction = viewAnimations[viewId] || 'right';
+            if (!targetDiv || !viewStack.includes(viewId)) return;
 
-                if (direction === 'bottom') {
-                    // Animate out to the bottom
-                    targetDiv.style.top = "100%";
+            const direction = viewAnimations[viewId] || 'right';
 
-                    setTimeout(() => {
-                        targetDiv.style.zIndex = -1;
-                        delete viewAnimations[viewId];
+            if (direction === 'bottom') {
+                targetDiv.style.transform = "translateY(100%)";
 
-                        viewStack = viewStack.filter(id => id !== viewId);
-                        if (viewStack.length === 0) {
-                            currentZIndex = 1;
-                        }
-                    }, 300);
-                } else {
-                    // Animate out to the right
-                    targetDiv.style.left = "100%";
+                setTimeout(() => {
+                    targetDiv.style.zIndex = -1;
+                    targetDiv.style.transform = "translateY(0)";
+                    delete viewAnimations[viewId];
 
-                    setTimeout(() => {
-                        targetDiv.style.zIndex = -1;
-                        targetDiv.style.left = "0%";
-                        delete viewAnimations[viewId];
+                    viewStack = viewStack.filter(id => id !== viewId);
+                    if (viewStack.length === 0) currentZIndex = 1;
 
-                        viewStack = viewStack.filter(id => id !== viewId);
-                        if (viewStack.length === 0) {
-                            currentZIndex = 1;
-                        }
-                    }, 300);
-                }
+                    // Remove outside click listener if no bottom view is open
+                    const hasBottomView = viewStack.some(id => viewAnimations[id] === 'bottom');
+                    if (!hasBottomView) document.removeEventListener('click', handleOutsideClick);
+                }, 300);
+            } else {
+                targetDiv.style.left = "100%";
+
+                setTimeout(() => {
+                    targetDiv.style.zIndex = -1;
+                    targetDiv.style.left = "0%";
+                    delete viewAnimations[viewId];
+
+                    viewStack = viewStack.filter(id => id !== viewId);
+                    if (viewStack.length === 0) currentZIndex = 1;
+                }, 300);
             }
         }
 
-        // Event listeners for opening views
-        document.getElementById("open-view1").addEventListener("click", () => {
-            openView("view1", "right");
-        });
+        function handleOutsideClick(event) {
+            viewStack.forEach(id => {
+                if (viewAnimations[id] === 'bottom') {
+                    const view = document.getElementById(id);
+                    if (!view.contains(event.target)) closeView(id);
+                }
+            });
+        }
 
-        document.getElementById("open-view2").addEventListener("click", () => {
-            openView("view2", "right");
-        });
+        // Event listeners
+        document.getElementById("open-view1").addEventListener("click", () => openView("view1", "right"));
+        document.getElementById("open-view2").addEventListener("click", () => openView("view2", "right"));
+        document.getElementById("open-view3").addEventListener("click", () => openView("view3", "bottom"));
 
-        document.getElementById("open-view3").addEventListener("click", () => {
-            openView("view3", "bottom");
-        });
-
-        // Event listeners for closing views
-        document.getElementById("close-view1").addEventListener("click", () => {
-            closeView("view1");
-        });
-
-        document.getElementById("close-view2").addEventListener("click", () => {
-            closeView("view2");
-        });
-
-        document.getElementById("close-view3").addEventListener("click", () => {
-            closeView("view3");
-        });
+        document.getElementById("close-view1").addEventListener("click", () => closeView("view1"));
+        document.getElementById("close-view2").addEventListener("click", () => closeView("view2"));
+        document.getElementById("close-view3").addEventListener("click", () => closeView("view3"));
     </script>
 </body>
 
