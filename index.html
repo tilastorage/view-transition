@@ -14,6 +14,30 @@
             height: 100vh;
             z-index: 0;
             transform: translateZ(0);
+            padding-bottom: 60px;
+            /* leave space for navbar */
+            box-sizing: border-box;
+        }
+
+        .navbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100vw;
+            height: 60px;
+            background-color: #f1f1f1;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #ccc;
+            z-index: 1;
+        }
+
+        .navbar button {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
         }
 
         .view {
@@ -54,6 +78,13 @@
         <button id="open-view1" data-view="view1">Show view 1</button>
     </div>
 
+    <!-- Bottom Navbar -->
+    <div class="navbar">
+        <button id="nav-home">Home</button>
+        <button id="nav-search">Search</button>
+        <button id="nav-settings">Settings</button>
+    </div>
+
     <div id="view1" class="view">
         <h1>View 1</h1>
         <button id="open-view2" data-view="view2">Open view 2 (from right)</button>
@@ -85,7 +116,7 @@
 
     <script>
         let viewStack = [];
-        let currentZIndex = 1;
+        let currentZIndex = 2; // Start above navbar
         const viewAnimations = {};
 
         function openView(viewId, direction = 'right') {
@@ -110,7 +141,6 @@
             if (direction === 'bottom') {
                 targetDiv.style.transition = "transform 0.3s ease-in-out";
                 targetDiv.style.transform = "translateY(0)";
-
                 setTimeout(() => {
                     document.addEventListener('click', handleOutsideClick);
                 }, 300);
@@ -130,29 +160,23 @@
 
             if (direction === 'bottom') {
                 targetDiv.style.transform = "translateY(100%)";
-
                 setTimeout(() => {
                     targetDiv.style.zIndex = -1;
                     targetDiv.style.transform = "translateY(0)";
                     delete viewAnimations[viewId];
-
                     viewStack = viewStack.filter(id => id !== viewId);
-                    if (viewStack.length === 0) currentZIndex = 1;
-
-                    // Remove outside click listener if no bottom view is open
+                    if (viewStack.length === 0) currentZIndex = 2;
                     const hasBottomView = viewStack.some(id => viewAnimations[id] === 'bottom');
                     if (!hasBottomView) document.removeEventListener('click', handleOutsideClick);
                 }, 300);
             } else {
                 targetDiv.style.left = "100%";
-
                 setTimeout(() => {
                     targetDiv.style.zIndex = -1;
                     targetDiv.style.left = "0%";
                     delete viewAnimations[viewId];
-
                     viewStack = viewStack.filter(id => id !== viewId);
-                    if (viewStack.length === 0) currentZIndex = 1;
+                    if (viewStack.length === 0) currentZIndex = 2;
                 }, 300);
             }
         }
