@@ -5,6 +5,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: white;
+            z-index: -2;
+            transform: translateZ(0);
+        }
+
         .base {
             background-color: white;
             position: fixed;
@@ -12,11 +23,17 @@
             left: 0;
             width: 100vw;
             height: 100vh;
-            z-index: 0;
+            z-index: -1;
             transform: translateZ(0);
             padding-bottom: 60px;
-            /* leave space for navbar */
             box-sizing: border-box;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        #base-home {
+            z-index: 0;
+            opacity: 1;
         }
 
         .navbar {
@@ -48,9 +65,9 @@
             left: 0;
             width: 100vw;
             height: 100vh;
-            z-index: -1;
+            z-index: -3;
             transform: translateZ(0);
-            transition: left 0.3s ease-in-out;
+            transition: left 0.3s ease-in-out, transform 0.3s ease-in-out;
         }
 
         #view2 {
@@ -70,19 +87,36 @@
             background-color: rgb(255, 179, 0);
             color: white;
         }
+
+        #base-search {
+            background-color: #f0f8ff;
+        }
+
+        #base-settings {
+            background-color: #f5f5f5;
+        }
     </style>
 </head>
 
 <body>
-    <div class="base">
+    <div class="background"></div>
+    <div id="base-home" class="base">
         <button id="open-view1" data-view="view1">Show view 1</button>
+    </div>
+    <div id="base-search" class="base">
+        <h1>Search View</h1>
+        <p>This is the search base view.</p>
+    </div>
+    <div id="base-settings" class="base">
+        <h1>Settings View</h1>
+        <p>This is the settings base view.</p>
     </div>
 
     <!-- Bottom Navbar -->
     <div class="navbar">
-        <button id="nav-home">Home</button>
-        <button id="nav-search">Search</button>
-        <button id="nav-settings">Settings</button>
+        <button id="nav-home" data-base="base-home">Home</button>
+        <button id="nav-search" data-base="base-search">Search</button>
+        <button id="nav-settings" data-base="base-settings">Settings</button>
     </div>
 
     <div id="view1" class="view">
@@ -118,6 +152,7 @@
         let viewStack = [];
         let currentZIndex = 2; // Start above navbar
         const viewAnimations = {};
+        let currentBase = 'base-home';
 
         function openView(viewId, direction = 'right') {
             const targetDiv = document.getElementById(viewId);
@@ -161,7 +196,7 @@
             if (direction === 'bottom') {
                 targetDiv.style.transform = "translateY(100%)";
                 setTimeout(() => {
-                    targetDiv.style.zIndex = -1;
+                    targetDiv.style.zIndex = -3;
                     targetDiv.style.transform = "translateY(0)";
                     delete viewAnimations[viewId];
                     viewStack = viewStack.filter(id => id !== viewId);
@@ -172,7 +207,7 @@
             } else {
                 targetDiv.style.left = "100%";
                 setTimeout(() => {
-                    targetDiv.style.zIndex = -1;
+                    targetDiv.style.zIndex = -3;
                     targetDiv.style.left = "0%";
                     delete viewAnimations[viewId];
                     viewStack = viewStack.filter(id => id !== viewId);
@@ -190,6 +225,24 @@
             });
         }
 
+        function switchBaseView(baseId) {
+            if (baseId === currentBase) return;
+
+            const currentBaseDiv = document.getElementById(currentBase);
+            const newBaseDiv = document.getElementById(baseId);
+            const backgroundDiv = document.querySelector('.background');
+
+            currentBaseDiv.style.opacity = "0";
+            currentBaseDiv.style.zIndex = -1;
+            backgroundDiv.style.zIndex = -1; // Move background behind new base
+            setTimeout(() => {
+                newBaseDiv.style.opacity = "1";
+                newBaseDiv.style.zIndex = 0;
+                backgroundDiv.style.zIndex = -1; // Ensure background stays behind new base
+                currentBase = baseId;
+            }, 300);
+        }
+
         // Event listeners
         document.getElementById("open-view1").addEventListener("click", () => openView("view1", "right"));
         document.getElementById("open-view2").addEventListener("click", () => openView("view2", "right"));
@@ -200,6 +253,10 @@
         document.getElementById("close-view2").addEventListener("click", () => closeView("view2"));
         document.getElementById("close-view3").addEventListener("click", () => closeView("view3"));
         document.getElementById("close-view4").addEventListener("click", () => closeView("view4"));
+
+        document.getElementById("nav-home").addEventListener("click", () => switchBaseView("base-home"));
+        document.getElementById("nav-search").addEventListener("click", () => switchBaseView("base-search"));
+        document.getElementById("nav-settings").addEventListener("click", () => switchBaseView("base-settings"));
     </script>
 </body>
 
